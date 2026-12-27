@@ -1,0 +1,104 @@
+---
+import { featuredProjects } from '../data/projects';
+
+const visibleProjects = featuredProjects.filter((project) => !project.hidden);
+---
+
+<section id="work" class="scroll-mt-20 pt-12 pb-2">
+  <div class="flex items-baseline justify-between gap-4 pb-4">
+    <h2 class="font-serif-display text-[24px] font-normal leading-[1.2] tracking-[-0.015em] text-[var(--label)]">
+      Highlight Reel
+    </h2>
+    <span class="tabular-nums text-xs text-[var(--label-2)]">
+      {visibleProjects.length} featured
+    </span>
+  </div>
+
+  <!-- Open canvas: rounded media + clean text directly on the page background -->
+  <div class="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2">
+    {
+      visibleProjects.map((project) => (
+        <article
+          class="group flex flex-col"
+          data-has-video={project.hoverVideo ? 'true' : undefined}
+        >
+          <div
+            class="relative aspect-[16/10] w-full overflow-hidden rounded-[8px]"
+            style={`background-color: ${project.mediaBg ?? 'var(--bg)'};`}
+          >
+            {project.image ? (
+              <img
+                src={project.image}
+                alt={project.imageAlt ?? project.title}
+                loading="lazy"
+                class:list={[
+                  'h-full w-full',
+                  project.imageFit === 'contain' ? 'object-contain p-3' : 'object-cover',
+                ]}
+              />
+            ) : (
+              <div class="flex h-full w-full flex-col items-center justify-center gap-1 px-4 text-center">
+                <span class="text-sm font-medium text-[var(--label)]">{project.title}</span>
+                <span class="text-xs text-[var(--label-2)]">{project.stack}</span>
+              </div>
+            )}
+
+            {project.hoverVideo && (
+              <video
+                src={project.hoverVideo}
+                muted
+                loop
+                playsinline
+                preload="auto"
+                aria-hidden="true"
+                class="hover-video pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              />
+            )}
+          </div>
+
+          <div class="flex flex-1 flex-col pt-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-[14px] font-medium text-[var(--label)]">{project.title}</h3>
+              <span class="tabular-nums shrink-0 text-xs text-[var(--label-2)]">
+                {project.year}
+              </span>
+            </div>
+
+            <p class="mt-1.5 flex-1 text-[13px] leading-[1.48] text-[var(--label-2)]">
+              {project.summary}
+            </p>
+
+            <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              {project.links.map((link) => (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+                >
+                  {link.label} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const videoCards = document.querySelectorAll<HTMLElement>('article[data-has-video="true"]');
+
+  videoCards.forEach((card) => {
+    const video = card.querySelector<HTMLVideoElement>('video.hover-video');
+    if (!video) return;
+
+    card.addEventListener('mouseenter', () => {
+      video.play().catch(() => {});
+    });
+    card.addEventListener('mouseleave', () => {
+      video.pause();
+    });
+  });
+</script>

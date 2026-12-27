@@ -1,0 +1,148 @@
+---
+import { siteConfig } from '../data/site';
+import reading from '../data/reading.json';
+
+const metadataRows = [
+  ...siteConfig.statusRows.filter((row) => row.label !== 'Last read' && row.label !== 'Reading'),
+  {
+    label: reading.label,
+    value: reading.title,
+    href: reading.bookUrl || reading.profileUrl,
+  },
+];
+---
+
+<section id="intro-hero" class="intro-hero pt-10 pb-2 sm:pt-14">
+  <div class="intro-top">
+    <div class="intro-img-v3 shrink-0">
+      <img
+        src="/img/avatar-full.png"
+        alt="Pixel art illustration of Pulkit Mahajan"
+        width="273"
+        height="720"
+        class="relative z-10 block h-full w-auto object-contain object-bottom"
+      />
+    </div>
+
+    <h1 class="intro-title font-serif-display text-[34px] font-normal leading-[1.08] tracking-[-0.02em] text-[var(--label)] sm:text-[40px]">
+      {siteConfig.name}
+    </h1>
+
+    <p class="intro-bio max-w-[60ch] text-[16px] leading-[1.6] text-[var(--label-2)]">
+      I'm an <span aria-hidden="true">🏆</span>{' '}
+      <span class="font-medium text-[var(--label)]">Emmy-winning Software Engineer</span>, with a{' '}
+      <span aria-hidden="true">🎓</span>{' '}
+      <span class="font-medium text-[var(--label)]">B.S. in Electrical and Computer Engineering</span>.
+      Outside of work, I like to over-engineer the simple things, read good books, and explore NYC.
+    </p>
+  </div>
+
+  <!-- Open hairline metadata rows (no card or surface box) -->
+  <dl class="intro-meta divide-y divide-[var(--separator)] border-y border-[var(--separator)] text-sm">
+    {
+      metadataRows.map((row) => (
+        <div class="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <dt class="shrink-0 text-[var(--label-2)]">{row.label}</dt>
+          <dd class="text-[var(--label)] sm:text-right">
+            {'href' in row && row.href ? (
+              <a
+                href={row.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+              >
+                {row.value}
+              </a>
+            ) : row.value === 'TBD' ? (
+              <span class="text-[var(--label-2)]">{row.value}</span>
+            ) : (
+              row.value
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  /* Restored Variant 3: 2-column layout (full-body image left, title + overview right) */
+  .intro-top {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 1.25rem;
+    align-items: center;
+  }
+  .intro-img-v3 {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    height: 11.25rem;
+    padding-inline: 0.25rem;
+  }
+  .intro-img-v3::before {
+    content: '';
+    position: absolute;
+    inset: 0 -0.5rem 0.25rem;
+    border-radius: 999px;
+    background: radial-gradient(
+      ellipse 68% 58% at 50% 48%,
+      light-dark(rgba(43, 91, 140, 0.1), rgba(148, 178, 218, 0.2)) 0%,
+      light-dark(rgba(43, 91, 140, 0), rgba(148, 178, 218, 0)) 72%
+    );
+    pointer-events: none;
+  }
+  .intro-img-v3::after {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -2px;
+    height: 8px;
+    border-radius: 999px;
+    background: radial-gradient(
+      ellipse at center,
+      light-dark(rgba(28, 30, 33, 0.18), rgba(0, 0, 0, 0.55)) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+  .intro-title {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+  .intro-bio {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 0.625rem;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .intro-meta {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .intro-top {
+      column-gap: 2rem;
+    }
+    .intro-img-v3 {
+      height: 13.5rem;
+      padding-inline: 0.375rem;
+    }
+    .intro-bio {
+      margin-top: 0.875rem;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .intro-meta {
+      margin-top: 1.75rem;
+    }
+  }
+</style>

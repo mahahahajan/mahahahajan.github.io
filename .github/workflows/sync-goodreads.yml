@@ -1,0 +1,40 @@
+name: Sync Goodreads
+
+on:
+  schedule:
+    # Daily sync at 13:00 UTC (8:00 AM EST / 9:00 AM EDT)
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright (isolated)
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+
+      - name: Sync Goodreads profile to reading.json
+        run: node scripts/sync-goodreads.mjs
+
+      - name: Commit update if reading.json changed
+        run: |
+          if git diff --quiet src/data/reading.json; then
+            echo "No Goodreads changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/reading.json
+          git commit -m "chore: sync Goodreads reading status"
+          git push

@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import { siteConfig } from '../data/site';
+---
+
+<BaseLayout
+  title={`404 — ${siteConfig.name}`}
+  description="Page not found."
+  canonicalPath="/404.html"
+>
+  <Header />
+
+  <main class="mx-auto flex max-w-2xl flex-col items-start px-4 pt-20 pb-24 sm:px-8">
+    <p class="tabular-nums text-xs text-[var(--label-2)]">404</p>
+    <h1 class="font-serif-display mt-2 text-[32px] font-normal leading-[1.12] tracking-[-0.02em] text-[var(--label)]">
+      Page not found
+    </h1>
+    <p class="mt-3 text-sm leading-relaxed text-[var(--label-2)]">
+      That link doesn't live here anymore — or it never did.
+    </p>
+    <a
+      href="/"
+      class="mt-6 text-sm text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+    >
+      ← Back to README.md
+    </a>
+  </main>
+</BaseLayout>

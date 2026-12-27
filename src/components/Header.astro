@@ -1,0 +1,133 @@
+---
+import { siteConfig } from '../data/site';
+---
+
+<header id="site-header" class="site-header sticky top-0 z-40">
+  <nav
+    aria-label="Primary"
+    class="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-1.5 sm:gap-4 sm:px-8 sm:py-2"
+  >
+    <a
+      href="#top"
+      class="tactile inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium tracking-[-0.01em] text-[var(--label)] hover:opacity-75"
+    >
+      <span class="hidden font-normal text-[var(--label-2)] sm:inline">{siteConfig.handle}</span>
+      <span class="hidden font-normal text-[var(--label-2)] sm:inline">/</span>
+      <span>README.md</span>
+    </a>
+
+    <div class="flex items-center gap-2 text-sm text-[var(--label-2)] sm:gap-4">
+      <a
+        href="#work"
+        data-spy="work"
+        class="spy-link tactile inline-flex min-h-[40px] items-center px-1 transition-colors hover:text-[var(--label)]"
+      >
+        <span>highlights</span><span class="spy-slash text-[var(--label-2)]">/</span>
+      </a>
+      <a
+        href="#experience"
+        data-spy="experience"
+        class="spy-link tactile inline-flex min-h-[40px] items-center px-1 transition-colors hover:text-[var(--label)]"
+      >
+        <span>experience</span><span class="spy-slash text-[var(--label-2)]">/</span>
+      </a>
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-toggle tactile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--label-2)] hover:bg-[var(--fill)] hover:text-[var(--label)]"
+        aria-label="Switch to light appearance"
+      >
+        <span class="icon-moon" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"></path>
+          </svg>
+        </span>
+        <span class="icon-sun" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .spy-link.is-active {
+    color: var(--label);
+    font-weight: 500;
+  }
+  .spy-link.is-active .spy-slash {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.spy-link'));
+  const targets = links
+    .map((link) => {
+      const id = link.dataset.spy;
+      return id ? document.getElementById(id) : null;
+    })
+    .filter((el): el is HTMLElement => el !== null);
+
+  function setActive(id: string | null) {
+    links.forEach((link) => {
+      const active = id !== null && link.dataset.spy === id;
+      link.classList.toggle('is-active', active);
+      if (active) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function updateSpy() {
+    const probeY = window.scrollY + Math.min(220, window.innerHeight * 0.32);
+    // Clear active state near top of hero
+    if (window.scrollY < 100) {
+      setActive(null);
+      return;
+    }
+
+    // At the very bottom of the page, always highlight the final section
+    const nearBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+    if (nearBottom && targets.length > 0) {
+      setActive(targets[targets.length - 1].id);
+      return;
+    }
+
+    let current: string | null = null;
+    for (const el of targets) {
+      if (el.offsetTop <= probeY) {
+        current = el.id;
+      }
+    }
+    setActive(current);
+  }
+
+  updateSpy();
+  window.addEventListener('scroll', updateSpy, { passive: true });
+  window.addEventListener('resize', updateSpy, { passive: true });
+</script>

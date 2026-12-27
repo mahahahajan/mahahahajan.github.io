@@ -1,0 +1,19 @@
+---
+interface Props {
+  label: string;
+  meta?: string;
+  open?: boolean;
+}
+
+const { label, meta, open = false } = Astro.props;
+---
+
+<details class="notion-toggle border-b border-[var(--separator)] py-3" open={open}>
+  <summary class="tactile text-[15px] font-medium tracking-[-0.01em] text-[var(--label)] hover:text-[var(--accent)]">
+    <span>{label}</span>
+    {meta && <span class="tabular-nums text-xs font-normal text-[var(--label-2)]">({meta})</span>}
+  </summary>
+  <div class="mt-3 ml-[0.42rem] border-l border-[var(--separator)] pl-5 pb-1">
+    <slot />
+  </div>
+</details>

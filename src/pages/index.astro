@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Intro from '../components/Intro.astro';
+import ProjectShelf from '../components/ProjectShelf.astro';
+import ToggleBlock from '../components/ToggleBlock.astro';
+import Experience from '../components/Experience.astro';
+import Footer from '../components/Footer.astro';
+import MatrixBackground from '../components/MatrixBackground.astro';
+import { siteConfig } from '../data/site';
+import { archiveProjects } from '../data/projects';
+---
+
+<BaseLayout title={siteConfig.title} description={siteConfig.description}>
+  <MatrixBackground />
+  <div class="relative z-10">
+    <Header />
+
+    <main class="mx-auto max-w-2xl px-4 sm:px-8">
+    <Intro />
+    <ProjectShelf />
+
+    <!-- Open hairline archive toggle -->
+    <section id="archive" aria-label="Past projects archive" class="scroll-mt-20 pt-8">
+      <div class="border-t border-[var(--separator)]">
+        <ToggleBlock label="Past Projects & Archive" meta={`${archiveProjects.length}`}>
+          <ul class="space-y-3 text-sm">
+            {
+              archiveProjects.map((item) => (
+                <li class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                  <div class="min-w-0">
+                    <span class="font-medium text-[var(--label)]">{item.title}</span>
+                    <span class="text-[var(--label-2)]"> — {item.summary}</span>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2.5 text-xs">
+                    {item.links.map((link) => (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                    <span class="tabular-nums text-[var(--label-2)]">{item.year}</span>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </ToggleBlock>
+      </div>
+    </section>
+
+    <Experience />
+
+      <Footer />
+    </main>
+  </div>
+</BaseLayout>

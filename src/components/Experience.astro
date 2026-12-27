@@ -1,0 +1,54 @@
+---
+import { experience } from '../data/experience';
+// import { honors } from '../data/experience';
+import { siteConfig } from '../data/site';
+// import ToggleBlock from './ToggleBlock.astro';
+---
+
+<section id="experience" class="scroll-mt-20 pt-12 pb-2">
+  <div class="flex items-baseline justify-between gap-4 pb-3">
+    <h2 class="font-serif-display text-[24px] font-normal leading-[1.2] tracking-[-0.015em] text-[var(--label)]">
+      Experience
+    </h2>
+    <a
+      href={siteConfig.resumeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="tactile text-xs font-medium text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 hover:decoration-[var(--accent)]"
+    >
+      Resume (PDF) ↗
+    </a>
+  </div>
+
+  <div class="divide-y divide-[var(--separator)] border-y border-[var(--separator)]">
+    {
+      experience.map((item) => (
+        <div class="flex flex-col gap-0.5 py-2.5 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <div class="min-w-0">
+            <span class="font-medium text-[var(--label)]">{item.org}</span>
+            <span class="text-[var(--label-2)]"> · {item.role}</span>
+            {item.location && (
+              <span class="hidden text-[var(--label-2)] sm:inline"> ({item.location})</span>
+            )}
+          </div>
+          <span class="tabular-nums shrink-0 text-xs text-[var(--label-2)]">{item.dates}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  {/* Honors & Awards temporarily commented out pending refinement
+  <ToggleBlock label="Honors & Awards" meta={`${honors.length}`}>
+    <ul class="space-y-1.5 text-sm text-[var(--label-2)]">
+      {
+        honors.map((honor) => (
+          <li class="flex items-baseline gap-2">
+            <span class="text-[var(--label-2)]" aria-hidden="true">–</span>
+            <span>{honor}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </ToggleBlock>
+  */}
+</section>

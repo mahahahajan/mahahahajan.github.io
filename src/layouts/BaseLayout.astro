@@ -10,7 +10,7 @@ interface Props {
 const { title, description, canonicalPath = '/' } = Astro.props;
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://mahahahajan.github.io';
 const canonicalUrl = `${siteOrigin}${canonicalPath}`;
-const ogImageUrl = `${siteOrigin}/og-image.png`;
+const ogImageUrl = `${siteOrigin}/og-image.png?v=2`;
 ---
 
 <!doctype html>

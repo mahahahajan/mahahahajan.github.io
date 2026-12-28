@@ -14,7 +14,7 @@ import { siteConfig } from '../data/site';
       href={siteConfig.resumeUrl}
       target="_blank"
       rel="noopener noreferrer"
-      class="tactile text-xs font-medium text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 hover:decoration-[var(--accent)]"
+      class="tactile inline-flex min-h-[36px] items-center text-xs font-medium text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 hover:decoration-[var(--accent)]"
     >
       Resume (PDF) ↗
     </a>
@@ -28,7 +28,7 @@ import { siteConfig } from '../data/site';
             <span class="font-medium text-[var(--label)]">{item.org}</span>
             <span class="text-[var(--label-2)]"> · {item.role}</span>
             {item.location && (
-              <span class="hidden text-[var(--label-2)] sm:inline"> ({item.location})</span>
+              <span class="text-[var(--label-2)]"> · {item.location}</span>
             )}
           </div>
           <span class="tabular-nums shrink-0 text-xs text-[var(--label-2)]">{item.dates}</span>

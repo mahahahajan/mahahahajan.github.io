@@ -32,13 +32,13 @@ import { archiveProjects } from '../data/projects';
                     <span class="font-medium text-[var(--label)]">{item.title}</span>
                     <span class="text-[var(--label-2)]"> — {item.summary}</span>
                   </div>
-                  <div class="flex shrink-0 items-center gap-2.5 text-xs">
+                  <div class="flex shrink-0 items-center gap-3 text-xs">
                     {item.links.map((link) => (
                       <a
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+                        class="inline-flex min-h-[32px] items-center text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
                       >
                         {link.label}
                       </a>

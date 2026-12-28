@@ -1,6 +1,12 @@
 ---
 import { siteConfig } from '../data/site';
 import reading from '../data/reading.json';
+import {
+  FALLBACK_SPRITE_SRC,
+  formatNycClock,
+  getSpriteDef,
+  resolveSpriteState,
+} from '../data/spriteStates';
 
 const metadataRows = [
   ...siteConfig.statusRows.filter((row) => row.label !== 'Last read' && row.label !== 'Reading'),
@@ -10,25 +16,107 @@ const metadataRows = [
     href: reading.bookUrl || reading.profileUrl,
   },
 ];
+
+const buildNow = new Date();
+const initialState = resolveSpriteState(buildNow);
+const initialDef = getSpriteDef(initialState);
+const initialClock = formatNycClock(buildNow);
 ---
 
 <section id="intro-hero" class="intro-hero pt-10 pb-2 sm:pt-14">
   <div class="intro-top">
-    <div class="intro-img-v3 shrink-0">
-      <img
-        src="/img/avatar-full.png"
-        alt="Pixel art illustration of Pulkit Mahajan"
-        width="273"
-        height="720"
-        class="relative z-10 block h-full w-auto object-contain object-bottom"
-      />
+    <div class="intro-sprite-col">
+      <div
+        id="hero-sprite-stage"
+        class="intro-img-v3 shrink-0"
+        data-sprite-state={initialDef.id}
+        data-sprite-motion={initialDef.motion}
+        data-sprite-mode={initialDef.sheet ? 'sheet' : 'single'}
+      >
+        <div
+          id="hero-sprite-actor"
+          class="sprite-actor"
+          style={
+            initialDef.sheet
+              ? `--sheet-frames:${initialDef.sheet.frames};--sheet-duration:${initialDef.sheet.durationMs}ms;aspect-ratio:${initialDef.sheet.frameW}/${initialDef.sheet.frameH};`
+              : undefined
+          }
+        >
+          <div class="sprite-viewport">
+            <img
+              id="hero-sprite-img"
+              src={initialDef.sheet ? initialDef.sheet.src : initialDef.src}
+              alt={initialDef.alt}
+              data-fallback-src={FALLBACK_SPRITE_SRC}
+              decoding="async"
+              class="sprite-img relative z-10 block"
+            />
+            <div
+              id="hero-sprite-layers"
+              class="sprite-layers pointer-events-none absolute inset-0 z-[11]"
+              aria-hidden="true"
+            ></div>
+            <img
+              id="hero-sprite-action"
+              src={initialDef.overlays?.action ?? ''}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              class="sprite-overlay sprite-overlay-action pointer-events-none absolute inset-0 z-[12] hidden h-full w-full object-contain object-bottom"
+            />
+            <img
+              id="hero-sprite-blink"
+              src={initialDef.overlays?.blink ?? ''}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              class="sprite-overlay sprite-overlay-blink pointer-events-none absolute inset-0 z-[13] hidden h-full w-full object-contain object-bottom"
+            />
+          </div>
+
+          <div class="sprite-fx" aria-hidden="true">
+            <!-- Coffee steam wisps -->
+            <span class="fx-steam fx-steam-1"></span>
+            <span class="fx-steam fx-steam-2"></span>
+            <span class="fx-steam fx-steam-3"></span>
+
+            <!-- Work live laptop color glow + face/chest screen light + tiny code ticks -->
+            <span class="fx-screen-glow"></span>
+            <span class="fx-screen-face-glow"></span>
+            <span class="fx-code-tick fx-code-tick-1"></span>
+            <span class="fx-code-tick fx-code-tick-2"></span>
+            <span class="fx-code-tick fx-code-tick-3"></span>
+
+            <!-- Reading warm page glow -->
+            <span class="fx-page-glow"></span>
+
+            <!-- Steam Deck live subtle screen light -->
+            <span class="fx-deck-glow"></span>
+            <span class="fx-deck-face-glow"></span>
+
+            <!-- Night floating pixel Zzz + soft calm moonlight pulse -->
+            <span class="fx-sleep-glow"></span>
+            <span class="fx-zzz fx-zzz-1">Z</span>
+            <span class="fx-zzz fx-zzz-2">z</span>
+            <span class="fx-zzz fx-zzz-3">z</span>
+          </div>
+        </div>
+      </div>
+
+      <p
+        id="hero-nyc-clock"
+        class="intro-nyc-clock tabular-nums"
+        title="Current time in New York City (America/New_York)"
+      >
+        {initialClock}
+      </p>
     </div>
 
-    <h1 class="intro-title font-serif-display text-[34px] font-normal leading-[1.08] tracking-[-0.02em] text-[var(--label)] sm:text-[40px]">
+    <h1 class="intro-title font-serif-display text-[26px] min-[390px]:text-[30px] font-normal leading-[1.08] tracking-[-0.025em] text-[var(--label)] sm:text-[40px]">
       {siteConfig.name}
     </h1>
 
-    <p class="intro-bio max-w-[60ch] text-[16px] leading-[1.6] text-[var(--label-2)]">
+    <p class="intro-bio max-w-[60ch] text-[14px] leading-[1.52] text-[var(--label-2)] sm:text-[16px] sm:leading-[1.6]">
       I'm an <span aria-hidden="true">🏆</span>{' '}
       <span class="font-medium text-[var(--label)]">Emmy-winning Software Engineer</span>, with a{' '}
       <span aria-hidden="true">🎓</span>{' '}
@@ -49,7 +137,7 @@ const metadataRows = [
                 href={row.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+                class="inline-flex min-h-[28px] items-center text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
               >
                 {row.value}
               </a>
@@ -66,35 +154,44 @@ const metadataRows = [
 </section>
 
 <style>
-  /* Restored Variant 3: 2-column layout (full-body image left, title + overview right) */
+  /* 2-column hero: tight balanced mobile split so H1 stays 1 line even at 375px */
   .intro-top {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
     grid-template-rows: auto auto;
-    column-gap: 1.25rem;
+    column-gap: 0.75rem;
     align-items: center;
+  }
+  .intro-sprite-col {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
   }
   .intro-img-v3 {
     display: flex;
     align-items: flex-end;
     justify-content: center;
     position: relative;
-    grid-column: 1;
-    grid-row: 1 / 3;
-    height: 11.25rem;
-    padding-inline: 0.25rem;
+    width: 100%;
+    height: 9.75rem;
+    padding-inline: 0.125rem;
   }
   .intro-img-v3::before {
     content: '';
     position: absolute;
-    inset: 0 -0.5rem 0.25rem;
+    inset: 0 -0.25rem 0.25rem;
     border-radius: 999px;
     background: radial-gradient(
-      ellipse 68% 58% at 50% 48%,
+      ellipse 70% 60% at 50% 48%,
       light-dark(rgba(43, 91, 140, 0.1), rgba(148, 178, 218, 0.2)) 0%,
       light-dark(rgba(43, 91, 140, 0), rgba(148, 178, 218, 0)) 72%
     );
     pointer-events: none;
+    transition: background 0.35s ease;
   }
   .intro-img-v3::after {
     content: '';
@@ -110,31 +207,548 @@ const metadataRows = [
       transparent 70%
     );
     pointer-events: none;
+    transform-origin: center;
+  }
+  .sprite-actor {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+    transform-origin: bottom center;
+  }
+  .sprite-viewport {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 9.75rem;
+  }
+  .intro-img-v3[data-sprite-mode='sheet'] .sprite-actor {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+  }
+  .intro-img-v3[data-sprite-mode='sheet'] .sprite-viewport {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .sprite-img {
+    max-width: 100%;
+    max-height: 9.75rem;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    object-position: bottom center;
+    image-rendering: pixelated;
+  }
+  .sprite-overlay {
+    image-rendering: pixelated;
+    opacity: 0;
+  }
+  .sprite-overlay.is-visible {
+    display: block;
+  }
+  .sprite-overlay.is-on {
+    opacity: 1;
+  }
+  .sprite-layers :global(.sprite-layer) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    image-rendering: pixelated;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sprite-layers :global(.sprite-layer.is-active) {
+    opacity: 1;
+  }
+  .intro-img-v3[data-sprite-mode='sheet'] .sprite-img {
+    width: calc(var(--sheet-frames, 4) * 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    object-fit: fill;
+    transform: translateX(0);
+    will-change: transform;
+  }
+  .intro-img-v3[data-sprite-mode='sheet'] .fx-steam {
+    display: none;
+  }
+  .intro-nyc-clock {
+    margin-top: 0.45rem;
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--label-2);
+    text-align: center;
+    white-space: nowrap;
   }
   .intro-title {
     grid-column: 2;
     grid-row: 1;
     align-self: end;
+    min-width: 0;
   }
   .intro-bio {
     grid-column: 2;
     grid-row: 2;
     align-self: start;
-    margin-top: 0.625rem;
-    font-size: 15px;
-    line-height: 1.55;
+    margin-top: 0.5rem;
+    min-width: 0;
   }
   .intro-meta {
     margin-top: 1.5rem;
   }
 
+  /* Subtle ambient overlay layer (Chocolate Frog charm) */
+  .sprite-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    overflow: visible;
+  }
+  .sprite-fx > span {
+    position: absolute;
+    opacity: 0;
+  }
+
+  /* Coffee steam wisps (aligned to mug on viewer's left inside coffee.png) */
+  .fx-steam {
+    width: 4px;
+    height: 6px;
+    border-radius: 2px;
+    background: light-dark(rgba(90, 102, 118, 0.5), rgba(226, 236, 248, 0.58));
+    bottom: 72%;
+  }
+  .fx-steam-1 {
+    left: 16%;
+  }
+  .fx-steam-2 {
+    left: 20%;
+  }
+  .fx-steam-3 {
+    left: 12%;
+  }
+
+  /* Work live laptop color-shifting glow + reflected face/jacket light + subtle code ticks */
+  .fx-screen-glow {
+    left: 42%;
+    bottom: 43%;
+    width: 52%;
+    height: 30%;
+    border-radius: 999px;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(74, 178, 255, 0.42) 0%,
+      rgba(74, 178, 255, 0.14) 45%,
+      transparent 75%
+    );
+  }
+  .fx-screen-face-glow {
+    left: 34%;
+    top: 10%;
+    width: 30%;
+    height: 22%;
+    border-radius: 999px;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      ellipse at 85% 60%,
+      rgba(104, 198, 255, 0.24) 0%,
+      transparent 70%
+    );
+  }
+  .fx-code-tick {
+    height: 2px;
+    border-radius: 1px;
+    bottom: 58%;
+    left: 58%;
+    background: rgba(114, 214, 255, 0.85);
+    box-shadow: 0 0 4px rgba(114, 214, 255, 0.65);
+  }
+  .fx-code-tick-1 {
+    width: 7px;
+    left: 56%;
+  }
+  .fx-code-tick-2 {
+    width: 5px;
+    left: 62%;
+    background: rgba(94, 234, 186, 0.85);
+    box-shadow: 0 0 4px rgba(94, 234, 186, 0.6);
+  }
+  .fx-code-tick-3 {
+    width: 6px;
+    left: 59%;
+    background: rgba(182, 148, 255, 0.85);
+    box-shadow: 0 0 4px rgba(182, 148, 255, 0.6);
+  }
+
+  /* Reading warm page glow (open book sits right-center inside reading.png) */
+  .fx-page-glow {
+    left: 48%;
+    bottom: 52%;
+    width: 48%;
+    height: 22%;
+    border-radius: 999px;
+    background: radial-gradient(
+      ellipse at center,
+      light-dark(rgba(224, 165, 82, 0.18), rgba(248, 204, 124, 0.24)) 0%,
+      transparent 72%
+    );
+  }
+
+  /* Steam Deck live subtle color-shifting glow (console sits mid-left chest) */
+  .fx-deck-glow {
+    left: 34%;
+    bottom: 46%;
+    width: 34%;
+    height: 22%;
+    border-radius: 999px;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(96, 178, 255, 0.36) 0%,
+      rgba(130, 120, 255, 0.14) 48%,
+      transparent 75%
+    );
+  }
+  .fx-deck-face-glow {
+    left: 26%;
+    top: 10%;
+    width: 24%;
+    height: 20%;
+    border-radius: 999px;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      ellipse at 65% 75%,
+      rgba(104, 198, 255, 0.22) 0%,
+      transparent 70%
+    );
+  }
+
+  /* Night floating pixel Zzz + calm moonlight breath glow (0px desk/chair bounce) */
+  .fx-sleep-glow {
+    left: 44%;
+    top: 18%;
+    width: 48%;
+    height: 36%;
+    border-radius: 999px;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(120, 165, 235, 0.24) 0%,
+      transparent 72%
+    );
+  }
+  .fx-zzz {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: light-dark(rgba(43, 91, 140, 0.7), rgba(176, 204, 242, 0.85));
+    text-shadow: 0 1px 0 light-dark(rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0.55));
+    left: 46%;
+    top: 8%;
+  }
+  .intro-img-v3[data-sprite-state='sleep'] .fx-zzz,
+  .intro-img-v3[data-sprite-state='night-desk'] .fx-zzz {
+    left: 60%;
+    top: 16%;
+  }
+  .intro-img-v3[data-sprite-state='night-stoop'] .fx-zzz {
+    left: 68%;
+    top: 8%;
+  }
+  .fx-zzz-1 {
+    font-size: 11px;
+  }
+  .fx-zzz-2 {
+    font-size: 9px;
+  }
+  .fx-zzz-3 {
+    font-size: 7px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* True multi-frame sprite sheet playback (GPU translateX + CSS steps) */
+    .intro-img-v3[data-sprite-mode='sheet'] .sprite-img {
+      animation: sprite-sheet-step var(--sheet-duration, 2000ms) steps(var(--sheet-frames, 4)) infinite;
+    }
+
+    /* Coffee: 0px body bounce — locked base + yawn/sip stacked layers + delicate steam wisps */
+    .intro-img-v3[data-sprite-motion='coffee'] .fx-steam-1 {
+      animation: steam-rise 2.4s ease-out infinite;
+    }
+    .intro-img-v3[data-sprite-motion='coffee'] .fx-steam-2 {
+      animation: steam-rise 2.4s ease-out 0.8s infinite;
+    }
+    .intro-img-v3[data-sprite-motion='coffee'] .fx-steam-3 {
+      animation: steam-rise 2.4s ease-out 1.6s infinite;
+    }
+
+    /* Work: locked base + live laptop color shift + reflected light + subtle code ticks (0px jitter) */
+    .intro-img-v3[data-sprite-motion='work'] .fx-screen-glow {
+      animation: screen-color-shift 5.6s ease-in-out infinite;
+    }
+    .intro-img-v3[data-sprite-motion='work'] .fx-screen-face-glow {
+      animation: face-screen-shift 5.6s ease-in-out infinite;
+    }
+    .intro-img-v3[data-sprite-motion='work'] .fx-code-tick-1 {
+      animation: code-tick-rise 2.4s ease-out infinite;
+    }
+    .intro-img-v3[data-sprite-motion='work'] .fx-code-tick-2 {
+      animation: code-tick-rise 2.4s ease-out 0.8s infinite;
+    }
+    .intro-img-v3[data-sprite-motion='work'] .fx-code-tick-3 {
+      animation: code-tick-rise 2.4s ease-out 1.6s infinite;
+    }
+
+    /* Reading: 0px wobble — calm stacked page flip + faint warm page aura */
+    .intro-img-v3[data-sprite-motion='reading'] .fx-page-glow {
+      animation: warm-pulse 4.2s ease-in-out infinite;
+    }
+
+    /* Steam Deck: 0px wobble — live subtle screen glow (blink/play overlays plug right in) */
+    .intro-img-v3[data-sprite-motion='game'] .fx-deck-glow {
+      animation: screen-color-shift 5.2s ease-in-out infinite;
+    }
+    .intro-img-v3[data-sprite-motion='game'] .fx-deck-face-glow {
+      animation: face-screen-shift 5.2s ease-in-out infinite;
+    }
+
+    /* Sleep: static Secretlab chair + desk, floating pixel Zzz only */
+    .intro-img-v3[data-sprite-motion='sleep'] .fx-zzz-1 {
+      animation: zzz-float 3.3s ease-out infinite;
+    }
+    .intro-img-v3[data-sprite-motion='sleep'] .fx-zzz-2 {
+      animation: zzz-float 3.3s ease-out 1.1s infinite;
+    }
+    .intro-img-v3[data-sprite-motion='sleep'] .fx-zzz-3 {
+      animation: zzz-float 3.3s ease-out 2.2s infinite;
+    }
+  }
+
+  @keyframes sprite-sheet-step {
+    from {
+      transform: translateX(0%);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* Subtle ambient dim aura for night states even with reduced motion */
+  .intro-img-v3[data-sprite-motion='sleep']::before {
+    background: radial-gradient(
+      ellipse 70% 60% at 50% 48%,
+      light-dark(rgba(40, 62, 110, 0.14), rgba(92, 128, 200, 0.24)) 0%,
+      transparent 72%
+    );
+  }
+  .intro-img-v3[data-sprite-motion='sleep'] .sprite-img {
+    filter: saturate(0.86) brightness(0.95);
+  }
+
+  @keyframes sprite-breathe {
+    0%, 100% {
+      transform: translateY(0) scaleY(1);
+    }
+    50% {
+      transform: translateY(-1px) scaleY(1.012);
+    }
+  }
+  @keyframes sprite-type {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    25% {
+      transform: translateY(-1px);
+    }
+    50% {
+      transform: translateY(0);
+    }
+    75% {
+      transform: translateY(-1.5px);
+    }
+  }
+  @keyframes sprite-press {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+    }
+    45% {
+      transform: translateY(-4px) scale(1.018);
+    }
+    65% {
+      transform: translateY(-3px) scale(1.014);
+    }
+  }
+  @keyframes sprite-read {
+    0%, 100% {
+      transform: rotate(-0.45deg) translateY(0);
+    }
+    50% {
+      transform: rotate(0.45deg) translateY(-1.5px);
+    }
+  }
+  @keyframes sprite-walk {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3.5px);
+    }
+  }
+  @keyframes shadow-pulse {
+    0%, 100% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    45% {
+      transform: scaleX(0.93);
+      opacity: 0.85;
+    }
+  }
+  @keyframes shadow-walk {
+    0%, 100% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scaleX(0.84);
+      opacity: 0.72;
+    }
+  }
+  @keyframes steam-rise {
+    0% {
+      transform: translate(0, 0) scale(0.75);
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: translate(4px, -22px) scale(1.2);
+      opacity: 0;
+    }
+  }
+  @keyframes screen-color-shift {
+    0%, 100% {
+      opacity: 0.42;
+      filter: hue-rotate(0deg);
+      transform: scale(0.96);
+    }
+    25% {
+      opacity: 0.8;
+      filter: hue-rotate(-38deg);
+      transform: scale(1.03);
+    }
+    50% {
+      opacity: 0.55;
+      filter: hue-rotate(55deg);
+      transform: scale(0.99);
+    }
+    75% {
+      opacity: 0.88;
+      filter: hue-rotate(15deg);
+      transform: scale(1.05);
+    }
+  }
+  @keyframes face-screen-shift {
+    0%, 100% {
+      opacity: 0.35;
+      filter: hue-rotate(0deg);
+    }
+    25% {
+      opacity: 0.72;
+      filter: hue-rotate(-38deg);
+    }
+    50% {
+      opacity: 0.42;
+      filter: hue-rotate(55deg);
+    }
+    75% {
+      opacity: 0.78;
+      filter: hue-rotate(15deg);
+    }
+  }
+  @keyframes code-tick-rise {
+    0% {
+      transform: translate(0, 4px);
+      opacity: 0;
+    }
+    22% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translate(3px, -22px);
+      opacity: 0;
+    }
+  }
+  @keyframes warm-pulse {
+    0%, 100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.85;
+    }
+  }
+  @keyframes note-float {
+    0% {
+      transform: translate(0, 4px) rotate(-6deg) scale(0.8);
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translate(10px, -24px) rotate(10deg) scale(1.1);
+      opacity: 0;
+    }
+  }
+  @keyframes sleep-glow-pulse {
+    0%, 100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 0.78;
+    }
+  }
+  @keyframes zzz-float {
+    0% {
+      transform: translate(0, 4px) scale(0.8);
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translate(8px, -24px) scale(1.15);
+      opacity: 0;
+    }
+  }
+
   @media (min-width: 640px) {
     .intro-top {
-      column-gap: 2rem;
+      grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+      column-gap: 1.5rem;
     }
     .intro-img-v3 {
       height: 13.5rem;
-      padding-inline: 0.375rem;
+      padding-inline: 0.25rem;
+    }
+    .sprite-viewport,
+    .sprite-img {
+      max-height: 13.5rem;
+    }
+    .intro-nyc-clock {
+      font-size: 11px;
     }
     .intro-bio {
       margin-top: 0.875rem;
@@ -146,3 +760,255 @@ const metadataRows = [
     }
   }
 </style>
+
+<script>
+  import {
+    formatNycClock,
+    getSpriteDef,
+    isValidSelection,
+    resolveSpriteState,
+    type SpriteSelection,
+  } from '../data/spriteStates';
+
+  const STORAGE_KEY = 'sprite-state-preview';
+  const stage = document.getElementById('hero-sprite-stage');
+  const actor = document.getElementById('hero-sprite-actor');
+  const img = document.getElementById('hero-sprite-img') as HTMLImageElement | null;
+  const layersEl = document.getElementById('hero-sprite-layers');
+  const actionImg = document.getElementById('hero-sprite-action') as HTMLImageElement | null;
+  const blinkImg = document.getElementById('hero-sprite-blink') as HTMLImageElement | null;
+  const clockEl = document.getElementById('hero-nyc-clock');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let currentSelection: SpriteSelection = readInitialSelection();
+  let currentDef = getSpriteDef(
+    currentSelection === 'auto' ? resolveSpriteState(new Date()) : currentSelection,
+  );
+  let blinkTimer: number | undefined;
+  let actionTimer: number | undefined;
+  let timelineTimer: number | undefined;
+  let timelineIndex = 0;
+  let burstLeft = 0;
+  let layerNodes = new Map<string, HTMLImageElement>();
+
+  function mountTimelineLayers() {
+    if (!layersEl || !img) return;
+    layersEl.innerHTML = '';
+    layerNodes = new Map();
+    const steps = currentDef.timeline;
+    if (!steps || steps.length < 2) {
+      img.style.visibility = '';
+      return;
+    }
+
+    // Include ALL frames (including base) permanently stacked; hide base <img> spacer so
+    // non-overlapping silhouettes (coffee sip vs lowered mug, workout up vs down) never ghost.
+    const uniqueSrcs = Array.from(new Set(steps.map((s) => s.src)));
+    for (const src of uniqueSrcs) {
+      const layer = document.createElement('img');
+      layer.src = src;
+      layer.alt = '';
+      layer.decoding = 'sync';
+      layer.className = 'sprite-layer';
+      if (src === currentDef.src) layer.classList.add('is-active');
+      layersEl.appendChild(layer);
+      layerNodes.set(src, layer);
+    }
+    img.style.visibility = 'hidden';
+  }
+
+  function clearOverlayTimers() {
+    if (blinkTimer !== undefined) {
+      window.clearTimeout(blinkTimer);
+      blinkTimer = undefined;
+    }
+    if (actionTimer !== undefined) {
+      window.clearTimeout(actionTimer);
+      actionTimer = undefined;
+    }
+    if (timelineTimer !== undefined) {
+      window.clearTimeout(timelineTimer);
+      timelineTimer = undefined;
+    }
+    blinkImg?.classList.remove('is-on');
+    actionImg?.classList.remove('is-on');
+    layerNodes.forEach((node) => node.classList.remove('is-active'));
+  }
+
+  function scheduleTimeline() {
+    if (reducedMotionQuery.matches) return;
+    const steps = currentDef.timeline;
+    if (!steps || steps.length < 2) return;
+    const step = steps[timelineIndex % steps.length];
+    // Permanent stacked opacity toggle — NEVER swaps img.src, so 0.00ms blank flicker!
+    layerNodes.forEach((node, src) => {
+      node.classList.toggle('is-active', src === step.src);
+    });
+    timelineIndex = (timelineIndex + 1) % steps.length;
+    timelineTimer = window.setTimeout(scheduleTimeline, step.durationMs);
+  }
+
+  function scheduleBlink() {
+    if (!blinkImg || !currentDef.overlays?.blink || reducedMotionQuery.matches) return;
+    const waitMs = 2800 + Math.random() * 2400;
+    blinkTimer = window.setTimeout(() => {
+      blinkImg.classList.add('is-on');
+      // Snappy natural 125ms blink
+      blinkTimer = window.setTimeout(() => {
+        blinkImg.classList.remove('is-on');
+        // Occasional crisp double blink
+        if (Math.random() < 0.2) {
+          blinkTimer = window.setTimeout(() => {
+            blinkImg.classList.add('is-on');
+            blinkTimer = window.setTimeout(() => {
+              blinkImg.classList.remove('is-on');
+              scheduleBlink();
+            }, 115);
+          }, 110);
+        } else {
+          scheduleBlink();
+        }
+      }, 125);
+    }, waitMs);
+  }
+
+  function scheduleAction() {
+    if (!actionImg || !currentDef.overlays?.action || reducedMotionQuery.matches) return;
+    if (burstLeft <= 0) {
+      // Short natural thinking pause between rapid typing bursts
+      const pauseMs = 550 + Math.random() * 850;
+      actionImg.classList.remove('is-on');
+      actionTimer = window.setTimeout(() => {
+        burstLeft = 4 + Math.floor(Math.random() * 7);
+        scheduleAction();
+      }, pauseMs);
+      return;
+    }
+    burstLeft -= 1;
+    actionImg.classList.toggle('is-on');
+    const tapMs = 115 + Math.random() * 95;
+    actionTimer = window.setTimeout(scheduleAction, tapMs);
+  }
+
+  function syncOverlays() {
+    clearOverlayTimers();
+    const blinkSrc = currentDef.overlays?.blink;
+    const actionSrc = currentDef.overlays?.action;
+
+    if (blinkImg) {
+      if (blinkSrc) {
+        if (blinkImg.getAttribute('src') !== blinkSrc) blinkImg.setAttribute('src', blinkSrc);
+        blinkImg.classList.add('is-visible');
+      } else {
+        blinkImg.classList.remove('is-visible', 'is-on');
+      }
+    }
+    if (actionImg) {
+      if (actionSrc) {
+        if (actionImg.getAttribute('src') !== actionSrc) actionImg.setAttribute('src', actionSrc);
+        actionImg.classList.add('is-visible');
+      } else {
+        actionImg.classList.remove('is-visible', 'is-on');
+      }
+    }
+
+    mountTimelineLayers();
+
+    if (!reducedMotionQuery.matches) {
+      burstLeft = 6;
+      if (blinkSrc) scheduleBlink();
+      if (actionSrc) scheduleAction();
+      if (currentDef.timeline && currentDef.timeline.length > 1) {
+        timelineIndex = 0;
+        scheduleTimeline();
+      }
+    } else if (layerNodes.size > 0) {
+      layerNodes.forEach((node, src) => {
+        node.classList.toggle('is-active', src === currentDef.src);
+      });
+    }
+  }
+
+  function readInitialSelection(): SpriteSelection {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('sprite')) {
+      const param = params.get('sprite');
+      return isValidSelection(param) ? param : 'auto';
+    }
+    return 'auto';
+  }
+
+  function renderSprite() {
+    if (!stage || !actor || !img) return;
+    const now = new Date();
+    const effectiveId =
+      currentSelection === 'auto' ? resolveSpriteState(now) : currentSelection;
+    const def = getSpriteDef(effectiveId);
+    const changedState =
+      currentDef.id !== def.id ||
+      (blinkTimer === undefined && Boolean(def.overlays?.blink)) ||
+      (timelineTimer === undefined && Boolean(def.timeline && def.timeline.length > 1));
+    currentDef = def;
+
+    stage.dataset.spriteState = def.id;
+    stage.dataset.spriteMotion = def.motion;
+
+    const targetSrc = def.sheet ? def.sheet.src : def.src;
+    if (def.sheet) {
+      stage.dataset.spriteMode = 'sheet';
+      actor.style.setProperty('--sheet-frames', String(def.sheet.frames));
+      actor.style.setProperty('--sheet-duration', `${def.sheet.durationMs}ms`);
+      actor.style.aspectRatio = `${def.sheet.frameW}/${def.sheet.frameH}`;
+    } else {
+      stage.dataset.spriteMode = 'single';
+      actor.style.removeProperty('--sheet-frames');
+      actor.style.removeProperty('--sheet-duration');
+      actor.style.removeProperty('aspect-ratio');
+    }
+
+    if ((changedState || !def.timeline) && img.getAttribute('src') !== targetSrc) {
+      delete img.dataset.fallbackApplied;
+      img.setAttribute('src', targetSrc);
+    }
+    img.setAttribute('alt', def.alt);
+
+    if (changedState) {
+      syncOverlays();
+    }
+
+    if (clockEl) {
+      clockEl.textContent = formatNycClock(now);
+    }
+  }
+
+  reducedMotionQuery.addEventListener('change', syncOverlays);
+
+  if (img) {
+    img.addEventListener('error', () => {
+      if (stage?.dataset.spriteMode === 'sheet' && img.dataset.fallbackApplied !== 'sheet') {
+        img.dataset.fallbackApplied = 'sheet';
+        stage.dataset.spriteMode = 'single';
+        actor?.style.removeProperty('--sheet-frames');
+        actor?.style.removeProperty('--sheet-duration');
+        actor?.style.removeProperty('aspect-ratio');
+        img.setAttribute('src', currentDef.src);
+        return;
+      }
+      const fallback = img.dataset.fallbackSrc || '/img/avatar-full.png';
+      if (img.dataset.fallbackApplied === 'true') return;
+      if (img.getAttribute('src') === fallback) return;
+      img.dataset.fallbackApplied = 'true';
+      img.setAttribute('src', fallback);
+    });
+  }
+
+  window.addEventListener('sprite-selection-change', (event) => {
+    const custom = event as CustomEvent<{ selection?: string }>;
+    const next = custom.detail?.selection;
+    currentSelection = isValidSelection(next) ? next : 'auto';
+    renderSprite();
+  });
+
+  renderSprite();
+  window.setInterval(renderSprite, 30_000);
+</script>

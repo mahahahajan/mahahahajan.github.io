@@ -23,7 +23,7 @@ const visibleProjects = featuredProjects.filter((project) => !project.hidden);
           data-has-video={project.hoverVideo ? 'true' : undefined}
         >
           <div
-            class="relative aspect-[16/10] w-full overflow-hidden rounded-[8px]"
+            class="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] ring-1 ring-[var(--separator)]"
             style={`background-color: ${project.mediaBg ?? 'var(--bg)'};`}
           >
             {project.image ? (
@@ -68,13 +68,13 @@ const visibleProjects = featuredProjects.filter((project) => !project.hidden);
               {project.summary}
             </p>
 
-            <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
               {project.links.map((link) => (
                 <a
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+                  class="inline-flex min-h-[32px] items-center text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
                 >
                   {link.label} ↗
                 </a>

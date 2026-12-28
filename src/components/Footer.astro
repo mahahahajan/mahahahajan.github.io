@@ -3,56 +3,34 @@ import { siteConfig } from '../data/site';
 ---
 
 <footer class="mt-14 border-t border-[var(--separator)] pt-6 pb-12 text-center text-sm text-[var(--label-2)]">
-  <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+  <!-- Row 1: all 6 social links fit cleanly on one row even at 375px -->
+  <div class="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[13px] sm:gap-x-3 sm:text-sm">
     {
       siteConfig.socials.map((social) => (
         <a
           href={social.href}
           target="_blank"
           rel="noopener noreferrer"
-          class="tactile underline decoration-[var(--separator)] underline-offset-4 hover:text-[var(--label)] hover:decoration-[var(--accent)]"
+          class="tactile inline-flex min-h-[36px] min-w-[28px] items-center justify-center px-1 underline decoration-[var(--separator)] underline-offset-4 hover:text-[var(--label)] hover:decoration-[var(--accent)] sm:px-1.5"
         >
           {social.label}
         </a>
       ))
     }
+  </div>
+
+  <!-- Row 2: email on its own clean centered line (no orphan wrapping on 390px) -->
+  <div class="mt-1">
     <a
       href={`mailto:${siteConfig.email}`}
-      class="tactile underline decoration-[var(--separator)] underline-offset-4 hover:text-[var(--label)] hover:decoration-[var(--accent)]"
+      class="tactile inline-flex min-h-[36px] items-center px-1.5 underline decoration-[var(--separator)] underline-offset-4 hover:text-[var(--label)] hover:decoration-[var(--accent)]"
     >
       {siteConfig.email}
     </a>
   </div>
 
-  <div class="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs">
-    <span id="nyc-clock" class="tabular-nums text-[var(--label-2)]">NYC</span>
-    <span aria-hidden="true">·</span>
-    <span class="tabular-nums">Updated {siteConfig.lastUpdated}</span>
-  </div>
+  <!-- Row 3: calm single updated stamp (live NYC clock lives in the hero beside the sprite) -->
+  <p class="tabular-nums mt-3 text-xs text-[var(--label-2)]">
+    Updated {siteConfig.lastUpdated}
+  </p>
 </footer>
-
-<script>
-  // Live New York City clock (automatically handles EST/EDT)
-  const clockEl = document.querySelector<HTMLSpanElement>('#nyc-clock');
-  if (clockEl) {
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      hourCycle: 'h23',
-      timeZoneName: 'short',
-    });
-
-    function updateClock() {
-      const parts = formatter.formatToParts(new Date());
-      const hour = parts.find((p) => p.type === 'hour')?.value ?? '00';
-      const minute = parts.find((p) => p.type === 'minute')?.value ?? '00';
-      const tz = parts.find((p) => p.type === 'timeZoneName')?.value ?? 'ET';
-      clockEl!.textContent = `NYC · ${hour}:${minute} ${tz}`;
-    }
-
-    updateClock();
-    window.setInterval(updateClock, 15000);
-  }
-</script>

@@ -17,8 +17,8 @@
   --separator: light-dark(rgba(28, 30, 33, 0.11), rgba(236, 236, 240, 0.11));
   --label: light-dark(#1c1e21, #ececf0);
   --label-2: light-dark(#5a606a, #9ca3af);
-  --accent: light-dark(#2b5b8c, #7aa2d4);
-  --accent-soft: light-dark(rgba(43, 91, 140, 0.18), rgba(122, 162, 212, 0.28));
+  --accent: light-dark(#24548a, #8ab4f8);
+  --accent-soft: light-dark(rgba(36, 84, 138, 0.25), rgba(138, 180, 248, 0.35));
   --glass-bg: var(--bg);
   --glass-edge: light-dark(rgba(28, 30, 33, 0.09), rgba(236, 236, 240, 0.11));
 
@@ -82,17 +82,16 @@
   }
 }
 
-/* Frosted floating header (functional chrome layer only) */
+/* Solid sticky header when scrolled (zero text bleed in Light & Dark Mode) */
 .site-header {
+  background-color: var(--bg);
   border-bottom: 1px solid transparent;
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition: border-color 160ms ease;
 }
 
 .site-header.is-scrolled {
-  background-color: var(--glass-bg);
-  border-bottom-color: var(--glass-edge);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background-color: var(--bg);
+  border-bottom-color: var(--separator);
 }
 
 @media (prefers-reduced-transparency: reduce) {
